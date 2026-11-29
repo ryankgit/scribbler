@@ -1,0 +1,31 @@
+# scribbler settings
+
+[machine]
+profile = "printers/ender3v2_nebula.toml"   # default printer profile relative to this file
+
+[defaults]
+mode = "hatch"                  # "edges" or "hatch"
+invert = false
+blur = 1.0                      # gaussian sigma in px
+canny = "60, 160"
+hatch_spacing = 10.0
+max_dim = 1600
+paper = "210 x 210"             # paper width x height; used as limit for drawing size given no size arg (must be smaller than drawable region defined in machine profile)
+size = "200 x 200"              # drawing width x height
+
+[simplify]
+tolerance_mm = 0.1
+min_segment_mm = 0.2
+min_path_mm = 0.5               # drop paths shorter than this (noise)
+
+[optimize]
+merge_tolerance_mm = 0.3        # join paths whose ends are this close (no pen lift)
+
+[output]
+gcode_path = "output/gcode/{name}_{mode}_{time}.gcode"
+preview_path = "output/preview/{name}_{mode}_{time}_preview.png"
+
+[preview]
+preview_line_width_mm = 0.39    # line width in mm
+preview_show_travel = false
+preview_color = "black"

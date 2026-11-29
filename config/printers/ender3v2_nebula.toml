@@ -1,0 +1,18 @@
+# Ender 3 V2 pen plotter machine profile (macros defined in printer.cfg)
+
+[area]            # drawable region in machine mm (pen position)
+min_x = 5
+max_x = 220
+min_y = 20
+max_y = 220
+margin = 5        # extra inset inside the area
+
+[feed]
+draw_feed = 3000      # mm/min while pen is down
+travel_feed = 6000    # mm/min while pen is up
+
+[macros]
+start = "PLOT_START"
+end = "PLOT_END"
+pen_up = "PEN_UP"
+pen_down = "PEN_DOWN"
