@@ -19,6 +19,7 @@ class VectorOptions:
     blur: float = field(init=False)
     canny: Canny = field(init=False)
     hatch_spacing: float = field(init=False)
+    remove_background: float = field(init=False)
 
     def __post_init__(self, cli_args: argparse.Namespace, default: DefaultConfig):
         self.mode: str = pick(cli_args.mode, default.mode)
@@ -26,12 +27,14 @@ class VectorOptions:
         self.blur: float = pick(cli_args.blur, default.blur)
         self.canny: Canny = pick(cli_args.canny, default.canny)
         self.hatch_spacing: float = pick(cli_args.hatch_spacing, default.hatch_spacing)
+        self.remove_background: bool = pick(cli_args.remove_background, default.remove_background)
 
     def __str__(self) -> str:
         s = [
             f"Mode: {self.mode}",
             f"Invert: {self.invert}",
-            f"Blur: {self.blur}"
+            f"Blur: {self.blur}",
+            f"Remove Background: {self.remove_background}"
         ]
 
         if self.mode == "edges":

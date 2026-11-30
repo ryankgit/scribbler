@@ -12,6 +12,7 @@ hatch_spacing = 10.0
 max_dim = 1600
 paper = "210 x 210"             # paper width x height; used as limit for drawing size given no size arg (must be smaller than drawable region defined in machine profile)
 size = "200 x 200"              # drawing width x height
+remove_background = false       # remove background from input image before vectorizing (uses rembg; extra cost)
 
 [simplify]
 tolerance_mm = 0.1

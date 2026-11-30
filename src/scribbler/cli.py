@@ -51,12 +51,13 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--preview-line-width", type=float, metavar="MM", help="pen line width in mm for the preview (default from config)")
     p.add_argument("--preview-color", type=str, choices=sorted(ImageColor.colormap), help="color to use for preview paths (default from config)")
     p.add_argument("--preview-show-travel", action=argparse.BooleanOptionalAction, help="draw travel moves in the preview (or set preview_show_travel)")
+    p.add_argument("--remove-background", action=argparse.BooleanOptionalAction, help="remove background from input image before vectorizing (default from config)")
     p.add_argument("--version", action="version", version=f"scribbler {__version__}")
     return p
 
 def _create_drawing(vector_options: VectorOptions, args: argparse.Namespace, profile: ScribblerConfig, paper: Paper) -> Drawing | None:
     max_dim: int = pick(args.max_dim, profile.defaults.max_dim)
-    gray = load_gray(args.input, max_dim)
+    gray = load_gray(args.input, max_dim, vector_options.remove_background)
     drawing = MODES[vector_options.mode](gray, vector_options)
     if len(drawing) == 0:
         print("No paths found. Try --invert or another --mode.", file=sys.stderr)

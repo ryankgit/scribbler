@@ -38,6 +38,7 @@ class DefaultConfig:
     max_dim: int
     paper: Paper
     size: Size
+    remove_background: bool
 
 @dataclass
 class ScribblerConfig:

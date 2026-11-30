@@ -4,10 +4,13 @@ from __future__ import annotations
 import cv2
 import numpy as np
 from PIL import Image
+from rembg import remove
 
-def load_gray(path: str, max_dim: int) -> np.ndarray:
+def load_gray(path: str, max_dim: int, remove_bkgrd: bool) -> np.ndarray:
     """Load any image as an 8-bit grayscale array (transparency becomes white)."""
     image = Image.open(path)
+    if (remove_bkgrd):
+        image = remove(image)
     if image.mode in ("RGBA", "LA") or "transparency" in image.info:
         image = image.convert("RGBA")
         bg = Image.new("RGBA", image.size, (255, 255, 255, 255))

@@ -25,7 +25,7 @@ pen_down = "PEN_DOWN"
 """
 
 BASE_CONFIG = {
-    "defaults": {"mode": "hatch", "invert": False, "blur": 1.0, "canny": "60, 160", "hatch_spacing": 6.0, "max_dim": 1600, "paper": "100 x 100", "size": "90 x 90"},
+    "defaults": {"mode": "hatch", "invert": False, "blur": 1.0, "canny": "60, 160", "hatch_spacing": 6.0, "max_dim": 1600, "paper": "100 x 100", "size": "90 x 90", "remove_background": False},
     "simplify": {"tolerance_mm": 0.1, "min_segment_mm": 0.2, "min_path_mm": 0.5},
     "optimize": {"merge_tolerance_mm": 0.3},
     "output": {"gcode_path": "{name}.gcode", "preview_path": "{name}.png"},
