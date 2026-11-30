@@ -17,6 +17,7 @@ class VectorOptions:
     mode: str = field(init=False)
     invert: bool = field(init=False)
     blur: float = field(init=False)
+    max_dim: int = field(init=False)
     canny: Canny = field(init=False)
     hatch_spacing: float = field(init=False)
     remove_background: float = field(init=False)
@@ -25,6 +26,7 @@ class VectorOptions:
         self.mode: str = pick(cli_args.mode, default.mode)
         self.invert: bool = pick(cli_args.invert, default.invert)
         self.blur: float = pick(cli_args.blur, default.blur)
+        self.max_dim: int = pick(cli_args.max_dim, default.max_dim)
         self.canny: Canny = pick(cli_args.canny, default.canny)
         self.hatch_spacing: float = pick(cli_args.hatch_spacing, default.hatch_spacing)
         self.remove_background: bool = pick(cli_args.remove_background, default.remove_background)
@@ -34,6 +36,7 @@ class VectorOptions:
             f"Mode: {self.mode}",
             f"Invert: {self.invert}",
             f"Blur: {self.blur}",
+            f"Max Dim: {self.max_dim}",
             f"Remove Background: {self.remove_background}"
         ]
 

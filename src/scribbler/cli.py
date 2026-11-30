@@ -56,8 +56,7 @@ def build_parser() -> argparse.ArgumentParser:
     return p
 
 def _create_drawing(vector_options: VectorOptions, args: argparse.Namespace, profile: ScribblerConfig, paper: Paper) -> Drawing | None:
-    max_dim: int = pick(args.max_dim, profile.defaults.max_dim)
-    gray = load_gray(args.input, max_dim, vector_options.remove_background)
+    gray = load_gray(args.input, vector_options)
     drawing = MODES[vector_options.mode](gray, vector_options)
     if len(drawing) == 0:
         print("No paths found. Try --invert or another --mode.", file=sys.stderr)
