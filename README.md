@@ -11,6 +11,11 @@ simplify paths -> optimize path order -> safety check -> write g-code
 
 It was built for an Ender 3 V2 converted to a Klipper pen plotter, but the machine parameters are defined by a profile file, so other pen plotters work if they provide the same macros.
 
+| Input | Preview | Drawing |
+|---|---|---|
+| <img src="./docs/input/example.jpg" alt="Example input jpg" width="250"> | <img src="./docs/preview/example_hatch_1795980019_preview.png" alt="Hatch mode preview" width="250"> | <img src="./docs/drawing/example_hatch_drawing.jpg" alt="Example hatch drawing" width="250"> |
+| <img src="./docs/input/example.jpg" alt="Example input jpg" width="250"> | <img src="./docs/preview/example_edges_1796231829_preview.png" alt="Edges mode preview" width="250"> | <img src="./docs/drawing/example_edges_drawing.jpg" alt="Example edges drawing" width="250"> |
+
 ## Features
 
 - Two vectorizing modes: `edges` (canny edge detection, then skeletonized) or `hatch` (shading)
