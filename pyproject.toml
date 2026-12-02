@@ -13,7 +13,6 @@ dependencies = [
     "Pillow",
     "opencv-python-headless",
     "scikit-image",
-    "tomli; python_version < '3.11'",
     "rembg[cpu]"
 ]
 
