@@ -27,6 +27,8 @@ class DrawingInfo:
     preview_line_width_mm: float
     preview_color: str
     preview_show_travel: bool
+    draw_border: bool
+    border_gap_mm: float
 
     # Calculated fields
     paths: int = field(init=False)
@@ -65,7 +67,8 @@ class DrawingInfo:
             f"Version: {__version__} \n"
 
             f"Paper Size: {str(self.paper)} | "
-            f"Drawing Size: {self.drawing_size_mm} mm \n"
+            f"Drawing Size: {self.drawing_size_mm} mm | "
+            f"Draw Border: {self.draw_border}{f' | Border Margin: {self.border_gap_mm} mm' if self.draw_border else ''}\n"
 
             f"{str(self.options)} \n"
 

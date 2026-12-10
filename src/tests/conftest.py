@@ -29,7 +29,8 @@ BASE_CONFIG = {
     "simplify": {"tolerance_mm": 0.1, "min_segment_mm": 0.2, "min_path_mm": 0.5},
     "optimize": {"merge_tolerance_mm": 0.3},
     "output": {"gcode_path": "{name}.gcode", "preview_path": "{name}.png"},
-    "preview": {"preview_line_width_mm": 0.5, "preview_show_travel": False, "preview_color": "black"}
+    "preview": {"preview_line_width_mm": 0.5, "preview_show_travel": False, "preview_color": "black"},
+    "border": {"enabled": False, "gap_mm": 5.0}
 }
 
 def printer_text(min_x=20, max_x=200, min_y=20, max_y=200, margin=5):

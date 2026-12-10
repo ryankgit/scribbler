@@ -26,6 +26,10 @@ merge_tolerance_mm = 0.3        # join paths whose ends are this close (no pen l
 gcode_path = "output/gcode/{name}_{mode}_{time}.gcode"
 preview_path = "output/preview/{name}_{mode}_{time}_preview.png"
 
+[border]
+enabled = false                 # draw a rectangle border around the drawing
+gap_mm = 5.0                    # distance from the drawing to the border in mm
+
 [preview]
 preview_line_width_mm = 0.39    # line width in mm
 preview_show_travel = false     # show path of pen when lifted in preview

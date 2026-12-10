@@ -9,7 +9,7 @@ from typing import Any, Dict, Optional
 import tomllib
 
 from scribbler.config.classes.PrinterConfig import PrinterConfig, PrinterDrawableArea, PrinterFeed, PrinterMacros
-from scribbler.config.classes.ScribblerConfig import DefaultConfig, OptimizeConfig, OutputConfig, PreviewConfig, ScribblerConfig, SimplifyConfig
+from scribbler.config.classes.ScribblerConfig import BorderConfig, DefaultConfig, OptimizeConfig, OutputConfig, PreviewConfig, ScribblerConfig, SimplifyConfig
 from scribbler.classes.Size import Size
 from scribbler.classes.Paper import Paper
 from scribbler.classes.Canny import Canny
@@ -17,7 +17,7 @@ from scribbler.classes.Canny import Canny
 CONFIG_NAME = "config/scribbler.toml"
 
 PRINTER_SECTIONS = {"area", "feed", "macros"}
-SETTINGS_SECTIONS = {"machine", "defaults", "simplify", "optimize", "output", "preview"}
+SETTINGS_SECTIONS = {"machine", "defaults", "simplify", "optimize", "output", "preview", "border"}
 
 SECTION_TYPES = {
     "area": PrinterDrawableArea,
@@ -28,6 +28,7 @@ SECTION_TYPES = {
     "output": OutputConfig,
     "preview": PreviewConfig,
     "defaults": DefaultConfig,
+    "border": BorderConfig
 }
 
 def _read(path: Path) -> Dict[str, Any]:
@@ -68,6 +69,12 @@ def _build(cls, data: Dict[str, Any], section: str, where):
         w = data["preview_line_width_mm"]
         if isinstance(w, bool) or not isinstance(w, (int, float)) or w <= 0:
             raise ValueError(f"{where}: [preview] preview_line_width_mm must be a positive number, got {w!r}")
+    if cls is BorderConfig:
+        if not isinstance(data["enabled"], bool):
+            raise ValueError(f"{where}: [border] enabled must be true or false, got {data['enabled']!r}")
+        g = data["gap_mm"]
+        if isinstance(g, bool) or not isinstance(g, (int, float)) or g <= 0:
+            raise ValueError(f"{where}: [border] gap_mm must be a positive number, got {g!r}")
     return cls(**data)
 
 def _misplaced(section: str, where) -> str:

@@ -10,6 +10,7 @@ from PIL import ImageColor
 from scribbler.classes.VectorOptions import VectorOptions
 from scribbler.classes.Drawing import Drawing
 from scribbler.classes.DrawingInfo import DrawingInfo
+from scribbler.geometry.border import add_border
 from scribbler.util.paths import ensure_parent, expand_output_path, path_tokens
 from scribbler.classes.Size import Size, size_arg
 from scribbler.classes.Paper import Paper, paper_arg
@@ -52,10 +53,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--preview-color", type=str, choices=sorted(ImageColor.colormap), help="color to use for preview paths (default from config)")
     p.add_argument("--preview-show-travel", action=argparse.BooleanOptionalAction, help="draw travel moves in the preview (or set preview_show_travel)")
     p.add_argument("--remove-background", action=argparse.BooleanOptionalAction, help="remove background from input image before vectorizing (default from config)")
+    p.add_argument("--border", action=argparse.BooleanOptionalAction, default=None, help="draw a rectangle border around the drawing (--no-border turns off a config default)")
+    p.add_argument("--border-gap", type=float, metavar="MM", help="distance from the drawing to the border in mm (default from config)")
     p.add_argument("--version", action="version", version=f"scribbler {__version__}")
     return p
 
-def _create_drawing(vector_options: VectorOptions, args: argparse.Namespace, profile: ScribblerConfig, paper: Paper) -> Drawing | None:
+def _create_drawing(vector_options: VectorOptions, args: argparse.Namespace, profile: ScribblerConfig, paper: Paper, draw_border: bool, border_gap: float) -> Drawing | None:
     gray = load_gray(args.input, vector_options)
     drawing = MODES[vector_options.mode](gray, vector_options)
     if len(drawing) == 0:
@@ -63,12 +66,15 @@ def _create_drawing(vector_options: VectorOptions, args: argparse.Namespace, pro
         return None
     
     size: Size = pick(args.size, profile.defaults.size)
-    drawing = fit_to_area(drawing, profile.printer.area, paper, size)
+    drawing = fit_to_area(drawing, profile.printer.area, paper, size, border_gap)
     drawing = simplify(drawing, profile.simplify.tolerance_mm, profile.simplify.min_segment_mm, profile.simplify.min_path_mm)
     drawing = optimize_order(drawing, profile.optimize.merge_tolerance_mm, start=(profile.printer.area.min_x, profile.printer.area.min_y))
     if len(drawing) == 0:
         print("Everything was filtered out as noise; lower the simplify limits.", file=sys.stderr)
         return None
+
+    if draw_border:
+        drawing = add_border(drawing, border_gap)
 
     validate_bounds(drawing, profile.printer.area)
     return drawing
@@ -104,7 +110,9 @@ def run(args: argparse.Namespace) -> int:
         raise ValueError(f"Unknown mode {vector_options.mode!r}; choose from {', '.join(sorted(MODES))}")
 
     paper: Paper = pick(args.paper, profile.defaults.paper)
-    drawing = _create_drawing(vector_options, args, profile, paper)
+    border: bool = pick(args.border, profile.border.enabled)
+    border_gap: float = pick(args.border_gap, profile.border.gap_mm) if border else 0.0
+    drawing = _create_drawing(vector_options, args, profile, paper, border, border_gap)
     if drawing is None:
         return 1
 
@@ -112,7 +120,7 @@ def run(args: argparse.Namespace) -> int:
     preview_color: str = pick(args.preview_color, profile.preview.preview_color)
     preview_show_travel: bool = pick(args.preview_show_travel, profile.preview.preview_show_travel)
     source_image_name = Path(args.input).name
-    drawing_info = DrawingInfo(drawing, profile.printer, vector_options, paper, source_image_name, preview_line_width, preview_color, preview_show_travel)
+    drawing_info = DrawingInfo(drawing, profile.printer, vector_options, paper, source_image_name, preview_line_width, preview_color, preview_show_travel, border, border_gap)
     print(drawing_info)
     print(CLI_LINE_STR)
 

@@ -41,6 +41,11 @@ class DefaultConfig:
     remove_background: bool
 
 @dataclass
+class BorderConfig:
+    enabled: bool
+    gap_mm: float
+
+@dataclass
 class ScribblerConfig:
     printer: PrinterConfig
     simplify: SimplifyConfig
@@ -48,4 +53,5 @@ class ScribblerConfig:
     output: OutputConfig
     preview: PreviewConfig
     defaults: DefaultConfig
+    border: BorderConfig
     sources: List[str] = field(default_factory=list)

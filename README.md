@@ -76,7 +76,7 @@ Settings live in two files. If a required key is missing, scribbler stops and sa
 | File | Path | Holds | Changes when |
 |---|---|---|---|
 | Printer profile (e.g. `ender3v2_nebula.toml`) | `\scribbler\config\printers\...` | `[area]`, `[feed]`, `[macros]` | You change printers or recalibrate |
-| `scribbler.toml` | `\scribbler\config\scribbler.toml` | `[machine]`, `[defaults]`, `[simplify]`, `[optimize]`, `[output]`, `[preview]` | You change your preferences |
+| `scribbler.toml` | `\scribbler\config\scribbler.toml` | `[machine]`, `[defaults]`, `[simplify]`, `[optimize]`, `[output]`, `[preview]`, `[border]` | You change your preferences |
 
 ## Command-line Reference
 
@@ -101,6 +101,8 @@ scribbler INPUT [options]
 | `--tolerance MM` | `simplify.tolerance_mm` | Path simplification tolerance in mm |
 | `--preview-color NAME` | `output.preview_color` | Color of the pen paths in the preview (any Pillow color name) |
 | `--preview-show-travel` | `output.preview_show_travel` | Draw travel moves in the preview |
+| `--border` | `border.enabled` | Draw a rectangle border around the drawing. `--no-border` turns off a config default |
+| `--border-gap` | `border.gap_mm` | Distance from the drawing to the border in mm |
 | `--version` | | Print the version |
 
 Command-line options override `scribbler.toml` configuration.
