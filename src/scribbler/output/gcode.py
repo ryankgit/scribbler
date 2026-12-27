@@ -6,7 +6,6 @@ import math
 from PIL import Image
 
 from scribbler.classes.Drawing import Drawing
-from scribbler.classes.DrawingInfo import DrawingInfo
 from ..config.config import PrinterConfig
 
 def _encode_thumbnail_blocks(image: Image.Image) -> list[str]:
@@ -32,11 +31,11 @@ def _encode_thumbnail_blocks(image: Image.Image) -> list[str]:
 
     return blocks
 
-def to_gcode(drawing: Drawing, printer: PrinterConfig, drawing_info: DrawingInfo = None, preview_img: Image.Image = None) -> str:
+def to_gcode(drawing: Drawing, printer: PrinterConfig, est_time_mins: float = 0.0, preview_img: Image.Image = None) -> str:
     macros, motion = printer.macros, printer.feed
     lift_seconds = 0.3
 
-    total_sec = drawing_info.est_minutes * 60.0 if drawing_info is not None else 0.0
+    total_sec = est_time_mins * 60.0
 
     # Moonraker needs a recognized slicer signature to parse M73 progress commands
     lines = [";Generated with Cura_SteamEngine 5.8.0", f";TIME:{int(round(total_sec))}"]
@@ -44,10 +43,6 @@ def to_gcode(drawing: Drawing, printer: PrinterConfig, drawing_info: DrawingInfo
     if preview_img is not None:
         thumbnail_blocks = _encode_thumbnail_blocks(preview_img)
         lines.extend(thumbnail_blocks)
-
-    if drawing_info is not None:
-        for info in str(drawing_info).splitlines():
-            lines.append(f"; {info}")
 
     # Start
     lines.append(macros.start)

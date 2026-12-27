@@ -90,7 +90,7 @@ def _write_outputs(drawing: Drawing, profile: ScribblerConfig, drawing_info: Dra
         print(f"Preview written to {preview_out_path}")
 
     def _write_gcode() -> None:
-        gcode = to_gcode(drawing, profile.printer, drawing_info, thumb_image)
+        gcode = to_gcode(drawing, profile.printer, drawing_info.est_minutes, thumb_image)
         validate_gcode(gcode, profile.printer)
         gcode_out_path = expand_output_path(profile.output.gcode_path, path_tokens)
         ensure_parent(gcode_out_path)
