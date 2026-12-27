@@ -79,19 +79,26 @@ def _create_drawing(vector_options: VectorOptions, args: argparse.Namespace, pro
     validate_bounds(drawing, profile.printer.area)
     return drawing
 
-def _write_preview(drawing: Drawing, profile: ScribblerConfig, drawing_info: DrawingInfo, path_tokens: Dict[str, str]) -> None:
-    preview_out_path = expand_output_path(profile.output.preview_path, path_tokens)
-    ensure_parent(preview_out_path)
-    render_preview(drawing, profile.printer.area, preview_out_path, drawing_info)
-    print(f"Preview written to {preview_out_path}")
+def _write_outputs(drawing: Drawing, profile: ScribblerConfig, drawing_info: DrawingInfo, path_tokens: Dict[str, str]) -> None:
+    thumb_image = None
 
-def _write_gcode(drawing: Drawing, profile: ScribblerConfig, drawing_info: DrawingInfo, path_tokens: Dict[str, str]) -> None:
-    gcode = to_gcode(drawing, profile.printer, drawing_info)
-    validate_gcode(gcode, profile.printer)
-    gcode_out_path = expand_output_path(profile.output.gcode_path, path_tokens)
-    ensure_parent(gcode_out_path)
-    Path(gcode_out_path).write_text(gcode)
-    print(f"G-code written to {gcode_out_path}")
+    def _write_preview() -> None:
+        nonlocal thumb_image
+        preview_out_path = expand_output_path(profile.output.preview_path, path_tokens)
+        ensure_parent(preview_out_path)
+        thumb_image = render_preview(drawing, profile.printer.area, preview_out_path, drawing_info)
+        print(f"Preview written to {preview_out_path}")
+
+    def _write_gcode() -> None:
+        gcode = to_gcode(drawing, profile.printer, drawing_info, thumb_image)
+        validate_gcode(gcode, profile.printer)
+        gcode_out_path = expand_output_path(profile.output.gcode_path, path_tokens)
+        ensure_parent(gcode_out_path)
+        Path(gcode_out_path).write_text(gcode)
+        print(f"G-code written to {gcode_out_path}")
+
+    _write_preview()
+    _write_gcode()
 
 CLI_LINE_STR = "-----------------------------------------------------------------------------------"
 
@@ -125,8 +132,8 @@ def run(args: argparse.Namespace) -> int:
     print(CLI_LINE_STR)
 
     tokens = path_tokens(args.input, vector_options.mode)
-    _write_preview(drawing, profile, drawing_info, tokens)
-    _write_gcode(drawing, profile, drawing_info, tokens)
+    _write_outputs(drawing, profile, drawing_info, tokens)
+
     print(CLI_LINE_STR)
     
     return 0

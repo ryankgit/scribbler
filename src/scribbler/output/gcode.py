@@ -1,11 +1,38 @@
 from __future__ import annotations
+import base64
+import io
 import math
+
+from PIL import Image
 
 from scribbler.classes.Drawing import Drawing
 from scribbler.classes.DrawingInfo import DrawingInfo
 from ..config.config import PrinterConfig
 
-def to_gcode(drawing: Drawing, printer: PrinterConfig, drawing_info: DrawingInfo = None) -> str:
+def _encode_thumbnail_blocks(image: Image.Image) -> list[str]:
+    blocks: list[str] = []
+    # (width, height, tag) 
+    # Moonraker requires "thumbnail"
+    # Creality Nebula Pad requires "png"
+    thumb_defs = [(32, 32, "thumbnail"), (300, 300, "thumbnail"), (96, 96, "png"), (300, 300, "png")]
+
+    for w, h, tag in thumb_defs:
+        thumb = image.copy()
+        thumb.thumbnail((w, h), Image.Resampling.LANCZOS)
+
+        buf = io.BytesIO()
+        thumb.save(buf, format="PNG")
+        b64_str = base64.b64encode(buf.getvalue()).decode("ascii")
+
+        # New image block
+        blocks.append(f"; {tag} begin {thumb.width}{"*" if tag == "png" else "x"}{thumb.height} {len(b64_str)}")
+        for i in range(0, len(b64_str), 78):
+            blocks.append(f"; {b64_str[i:i+78]}")
+        blocks.append(f"; {tag} end")
+
+    return blocks
+
+def to_gcode(drawing: Drawing, printer: PrinterConfig, drawing_info: DrawingInfo = None, preview_img: Image.Image = None) -> str:
     macros, motion = printer.macros, printer.feed
     lift_seconds = 0.3
 
@@ -13,6 +40,11 @@ def to_gcode(drawing: Drawing, printer: PrinterConfig, drawing_info: DrawingInfo
 
     # Moonraker needs a recognized slicer signature to parse M73 progress commands
     lines = [";Generated with Cura_SteamEngine 5.8.0", f";TIME:{int(round(total_sec))}"]
+
+    if preview_img is not None:
+        thumbnail_blocks = _encode_thumbnail_blocks(preview_img)
+        lines.extend(thumbnail_blocks)
+
     if drawing_info is not None:
         for info in str(drawing_info).splitlines():
             lines.append(f"; {info}")

@@ -76,7 +76,7 @@ def _draw_paths(draw: ImageDraw.ImageDraw, drawing: Drawing, area: PrinterDrawab
         draw.line([px(p) for p in path], joint="curve", fill=color, width=line_width_px)
         pos = path[-1]
 
-def render_preview(drawing: Drawing, area: PrinterDrawableArea, out_path: str, drawing_info: DrawingInfo) -> None:
+def render_preview(drawing: Drawing, area: PrinterDrawableArea, out_path: str, drawing_info: DrawingInfo) -> Image.Image:
     font = ImageFont.load_default(size=24)
     drawing_width = int(area.width * PX_PER_MM)
     drawing_height = int(area.height * PX_PER_MM)
@@ -94,3 +94,6 @@ def render_preview(drawing: Drawing, area: PrinterDrawableArea, out_path: str, d
     _draw_paths(draw, drawing, area, header_offset, drawing_info)
     
     image.save(out_path)
+
+    # Preview image is returned for use in gcode thumbnail
+    return image
